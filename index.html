@@ -73,6 +73,13 @@
   .sec h2 em{font-style:normal;color:var(--c-cyan)}
   .sec .note{font-size:12px;font-weight:400;color:#64748B;letter-spacing:0}
 
+  /* 训练库区块：标题过长，改为上下堆叠，避免挤压换行 */
+  .sec-stack{flex-direction:column;align-items:flex-start;gap:7px;margin:14px 4px 2px}
+  .sec-stack h2{font-size:17.5px;line-height:1.5;letter-spacing:0}
+  .sec-stack h2 .brk{color:rgba(251,191,36,.65);font-weight:400}
+  .sec-stack h2 em{font-style:normal;color:var(--gold)}
+  .sec-stack .note{font-size:12px;font-weight:400;color:#94A3B8;letter-spacing:0}
+
   /* 题目卡 */
   .lesson{display:block;text-decoration:none;color:inherit;transition:transform .18s var(--ease),border-color .18s var(--ease)}
   a.lesson:active{transform:scale(.985);border-color:rgba(56,189,248,.45)}
@@ -157,9 +164,9 @@
         <span class="cta">立即练习<svg class="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h12.5M13 7l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
 
-  <div class="sec">
-    <h2>🔒 全套 12 大母题 · 商业解锁</h2>
-    <span class="note">待上架 11 个</span>
+  <div class="sec sec-stack">
+    <h2><span class="brk">【</span>小学 3-6 年级 12 大核心母题 · <em>完整训练库</em><span class="brk">】</span></h2>
+    <span class="note">还差 11 个母题待解锁</span>
   </div>
   <div class="grid">
       <div class="card lesson is-locked">

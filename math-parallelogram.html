@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>平行四边形面积公式推导 · 割补法｜动态交互练习</title>
+<style>
+  :root{
+    --bg-0:#0F172A; --bg-1:#1E293B;
+    --glass:rgba(30,41,59,0.75);
+    --glass-border:rgba(255,255,255,0.15);
+    --c-cyan:#38BDF8; --c-coral:#FB923C; --c-mint:#34D399; --gold:#FBBF24;
+    --radius:24px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+    --font-main:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    --font-num:"DIN Alternate","Montserrat","Arial Black","PingFang SC",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:linear-gradient(160deg,var(--bg-0) 0%,var(--bg-1) 100%) fixed;
+    color:#E2E8F0;font-family:var(--font-main);font-weight:900;letter-spacing:-0.02em;
+    padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 28px);
+    position:relative;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;
+    background-image:radial-gradient(circle, rgba(148,163,184,.18) 1px, transparent 1px);
+    background-size:24px 24px;opacity:.5;pointer-events:none;z-index:0;
+  }
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:var(--radius);padding:18px;overflow:hidden}
+  .kicker{font-size:12px;color:var(--c-cyan);letter-spacing:.16em}
+  h1{margin:8px 0 0;font-size:27px;line-height:1.2;color:#F8FAFC}
+  .sub{margin-top:8px;font-size:13px;font-weight:400;color:#94A3B8;line-height:1.6;letter-spacing:0}
+  .formula-badge{margin-top:14px;text-align:center;padding:14px 10px;border-radius:16px;background:rgba(15,23,42,.55);border:1px solid rgba(251,191,36,.28)}
+  .formula-badge .f{font-family:var(--font-num);font-weight:900;font-size:26px;color:#FDE68A;letter-spacing:-.01em;text-shadow:0 0 18px rgba(251,191,36,.28)}
+  .formula-badge .f i{font-family:var(--font-main);font-style:normal;color:var(--c-cyan)}
+
+  .stage{position:relative;width:100%;aspect-ratio:9/5.4;max-height:300px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 30% 20%,rgba(56,189,248,.08),rgba(15,23,42,.6) 60%)}
+  .stage svg{width:100%;height:100%;display:block}
+
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+  .step{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border-radius:14px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.08);transition:border-color .25s var(--ease),background .25s var(--ease)}
+  .step .n{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:14px;color:#0F172A;background:var(--c-cyan);font-weight:900}
+  .step:nth-child(2) .n{background:var(--c-coral)}
+  .step:nth-child(3) .n{background:var(--c-mint)}
+  .step p{margin:0;font-size:13.5px;line-height:1.55;color:#CBD5E1;font-weight:900;letter-spacing:0}
+  .step.active{border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.10)}
+  .step.active p b{color:#F8FAFC}
+
+  .ctrl{display:flex;gap:10px;margin-top:14px}
+  button.act{flex:1;min-height:48px;border-radius:999px;border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.16);color:#E0F2FE;font-family:var(--font-main);font-size:15px;font-weight:900;letter-spacing:0;cursor:pointer;transition:all .22s var(--ease)}
+  button.act.ghost{background:rgba(30,41,59,.6);border-color:var(--glass-border);color:#94A3B8}
+  button.act:active{transform:scale(.98)}
+
+  .slider-wrap{margin-top:16px}
+  .slider-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .slider-head .lbl{font-size:13px;color:#94A3B8;font-weight:900;letter-spacing:0}
+  .slider-head .cnt{font-size:13px;color:var(--c-cyan);font-weight:900}
+  input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--c-cyan),var(--c-mint));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#F8FAFC;border:3px solid var(--c-cyan);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#F8FAFC;border:3px solid var(--c-cyan);cursor:pointer}
+  input[type=range].param{background:rgba(148,163,184,.28);height:6px;margin-top:6px}
+
+  .field{margin-top:12px}
+  .field .row{display:flex;justify-content:space-between;align-items:baseline}
+  .field .lab{font-size:13px;color:#CBD5E1;font-weight:900}
+  .field .val{font-family:var(--font-num);font-size:20px;font-variant-numeric:tabular-nums}
+  .field .val small{font-family:var(--font-main);font-size:11px;color:#94A3B8;margin-left:3px}
+  .v-cyan{color:var(--c-cyan)}.v-coral{color:var(--c-coral)}
+
+  .result{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+  .big{font-family:var(--font-num);font-weight:900;font-size:60px;line-height:.95;letter-spacing:-.02em;color:var(--gold);text-shadow:0 0 18px rgba(251,191,36,.25);font-variant-numeric:tabular-nums}
+  .big small{font-family:var(--font-main);font-size:13px;color:#94A3B8;margin-left:5px}
+  .calc{font-family:var(--font-num);font-size:16px;color:#E2E8F0;text-align:right;line-height:1.5}
+  .calc i{font-family:var(--font-main);font-style:normal;color:var(--c-cyan)}
+
+  .cta{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(251,191,36,.45);border-radius:var(--radius);padding:20px 18px 18px;position:relative;overflow:hidden}
+  .cta::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.22),rgba(251,191,36,0) 68%);pointer-events:none}
+  .cta h2{margin:0;font-size:18px;line-height:1.5;color:#FDE68A;letter-spacing:0}
+  .cta p{margin:10px 0 0;font-size:14px;line-height:1.65;color:#CBD5E1;font-weight:900;letter-spacing:0}
+  .cta .pill{margin-top:16px;display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(135deg,#FB923C 0%,#F97316 100%);color:#1C1917;font-family:var(--font-main);font-size:16px;font-weight:900;letter-spacing:0;box-shadow:0 10px 28px rgba(251,146,60,.28)}
+  .foot{text-align:center;font-size:12px;color:#475569;letter-spacing:0;padding:4px 0 8px}
+  @media (max-width:360px){h1{font-size:25px}.big{font-size:52px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="card">
+    <div class="kicker">小学几何公式动态图解 · 第 2 期</div>
+    <h1>平行四边形的面积推导</h1>
+    <div class="sub">几何推导 · 割补法：沿高剪开，平移补成长方形。</div>
+    <div class="formula-badge"><div class="f">S = <i>a</i> × h</div></div>
+  </section>
+
+  <section class="card">
+    <div class="stage">
+      <svg id="stageSvg" viewBox="0 0 460 270" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <!-- 目标长方形轮廓 -->
+        <rect id="rect" x="0" y="0" width="0" height="0" fill="none" stroke="rgba(52,211,153,.5)" stroke-width="2" stroke-dasharray="6 5"/>
+        <!-- 梯形（平行四边形剪去三角形后） -->
+        <polygon id="trap" points="" fill="rgba(56,189,248,.18)" stroke="#38BDF8" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- 平行四边形整体轮廓（步骤1） -->
+        <polygon id="para" points="" fill="rgba(56,189,248,.12)" stroke="#38BDF8" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- 被剪下的三角形 -->
+        <g id="tri">
+          <polygon id="triP" points="" fill="rgba(251,146,60,.35)" stroke="#FB923C" stroke-width="2.5" stroke-linejoin="round"/>
+          <text id="triTxt" x="0" y="0" fill="#FB923C" font-size="12" font-weight="900" text-anchor="middle">剪下</text>
+        </g>
+        <!-- 高虚线 + 直角 -->
+        <line id="hLine" x1="0" y1="0" x2="0" y2="0" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 5"/>
+        <rect id="hMark" x="0" y="0" width="8" height="8" fill="none" stroke="#FB923C" stroke-width="2"/>
+        <!-- 底 a 标注 -->
+        <line id="aLine" x1="0" y1="0" x2="0" y2="0" stroke="#38BDF8" stroke-width="2"/>
+        <text id="aTxt" x="0" y="0" fill="#38BDF8" font-size="15" font-weight="900" text-anchor="middle">底 a</text>
+        <!-- 高 h 标注 -->
+        <text id="hTxt" x="0" y="0" fill="#FB923C" font-size="15" font-weight="900" text-anchor="middle">h</text>
+        <!-- 长/宽 标注（步骤3） -->
+        <line id="lenLine" x1="0" y1="0" x2="0" y2="0" stroke="#38BDF8" stroke-width="2"/>
+        <text id="lenTxt" x="0" y="0" fill="#38BDF8" font-size="15" font-weight="900" text-anchor="middle">长 = a</text>
+        <line id="widLine" x1="0" y1="0" x2="0" y2="0" stroke="#FB923C" stroke-width="2"/>
+        <text id="widTxt" x="0" y="0" fill="#FB923C" font-size="15" font-weight="900" text-anchor="middle">宽 = h</text>
+        <!-- 平移箭头 -->
+        <line id="arrow" x1="0" y1="0" x2="0" y2="0" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 5"/>
+      </svg>
+    </div>
+
+    <div class="steps" id="steps">
+      <div class="step" data-step="1"><div class="n">1</div><p><b>认图形：</b>平行四边形的底是 <b>a</b>，垂直高度是 <b>h</b>。</p></div>
+      <div class="step" data-step="2"><div class="n">2</div><p><b>做割补：</b>沿高剪下左侧直角三角形，<b>平移</b>到右边，严丝合缝拼成长方形。</p></div>
+      <div class="step" data-step="3"><div class="n">3</div><p><b>找关系：</b>长方形的长=<b>a</b>、宽=<b>h</b>，所以平行四边形面积=<b>a × h</b>。</p></div>
+    </div>
+
+    <div class="ctrl">
+      <button id="play" class="act">▶ 一键自动演示</button>
+      <button id="reset" class="act ghost">重置</button>
+    </div>
+
+    <div class="slider-wrap">
+      <div class="slider-head"><span class="lbl">分步控制（拖动查看每一步）</span><span class="cnt" id="stepCnt">第 1 / 3 步</span></div>
+      <input id="stepSlider" type="range" min="1" max="3" step="1" value="1" aria-label="分步控制" />
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="field">
+      <div class="row"><span class="lab">底 a</span><span class="val v-cyan" id="vA">8<small>cm</small></span></div>
+      <input id="aRange" class="param" type="range" min="4" max="14" step="1" value="8" aria-label="底 a" />
+    </div>
+    <div class="field">
+      <div class="row"><span class="lab">高 h</span><span class="val v-coral" id="vH">5<small>cm</small></span></div>
+      <input id="hRange" class="param" type="range" min="3" max="10" step="1" value="5" aria-label="高 h" />
+    </div>
+    <div class="result">
+      <div class="big" id="area">40<small>cm²</small></div>
+      <div class="calc" id="calc"><i>a × h = 8 × 5</i><br />= 40</div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>家长伴学提示</h2>
+    <p>想让孩子系统吃透小学 3-6 年级全部 13 大核心应用题母题？主页/私信回复「母题合集」获取完整动态交互训练库</p>
+    <button class="pill" id="ctaBtn">私信回复「母题合集」</button>
+  </section>
+
+  <div class="foot">拖动滑块改底和高，看面积怎么变 · 点"一键自动演示"看割补全过程</div>
+</div>
+
+<script>
+(function () {
+  var aR=document.getElementById('aRange'), hR=document.getElementById('hRange');
+  var vA=document.getElementById('vA'), vH=document.getElementById('vH');
+  var area=document.getElementById('area'), calc=document.getElementById('calc');
+  var slider=document.getElementById('stepSlider'), stepCnt=document.getElementById('stepCnt');
+  var play=document.getElementById('play'), reset=document.getElementById('reset');
+  var steps=Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var $=function(id){return document.getElementById(id)};
+  var para=$('para'), trap=$('trap'), tri=$('tri'), triP=$('triP'), triTxt=$('triTxt');
+  var rect=$('rect'), hLine=$('hLine'), hMark=$('hMark'), hTxt=$('hTxt');
+  var aLine=$('aLine'), aTxt=$('aTxt'), lenLine=$('lenLine'), lenTxt=$('lenTxt');
+  var widLine=$('widLine'), widTxt=$('widTxt'), arrow=$('arrow');
+  var timers=[], step=1;
+
+  // SVG 舞台：viewBox 460x270，原点左下 O=(40,215)，比例 scale，高像素由 h 决定
+  var OX=40, OY=215;
+  var a=+aR.value, h=+hR.value;
+  var SCALE, Hpx, SKEW;
+
+  function px(x,y){ return (OX+x*SCALE).toFixed(1)+','+(OY-y*SCALE).toFixed(1); }
+
+  function layout(){
+    a=+aR.value; h=+hR.value;
+    // 让底 a 占约 300px，高 h 占约 150px；skew 固定为上底左移
+    SCALE=300/a;
+    Hpx=h*SCALE;
+    if(Hpx>150){ SCALE=150/h; Hpx=150; }
+    SKEW=Math.min(a*0.3, (300/a)*2.2); // 上底相对下底左移量(单位:底的比例)
+    // 重新以像素算 skew：固定 60px 视觉偏移
+    var skewPx=55;
+    // 顶点(数学坐标 y 向上)：A(0,0) B(a,0) C(a+skew,h) D(skew,h)，skew=skewPx/SCALE
+    var skew=skewPx/SCALE;
+    var A=[0,0], B=[a,0], C=[a+skew,h], D=[skew,h], E=[skew,0], F=[a+skew,0];
+    return {A:A,B:B,C:C,D:D,E:E,F:F,skew:skew,skewPx:skewPx};
+  }
+
+  function setPts(el, arr){ el.setAttribute('points', arr.map(function(p){return px(p[0],p[1])}).join(' ')); }
+  function line(el,x1,y1,x2,y2){ el.setAttribute('x1',px(x1,y1).split(',')[0]); el.setAttribute('y1',px(x1,y1).split(',')[1]); el.setAttribute('x2',px(x2,y2).split(',')[0]); el.setAttribute('y2',px(x2,y2).split(',')[1]); }
+
+  function render(){
+    var g=layout();
+    vA.innerHTML=a+'<small>cm</small>'; vH.innerHTML=h+'<small>cm</small>';
+    var areaVal=a*h;
+    area.innerHTML=areaVal+'<small>cm²</small>';
+    calc.innerHTML='<i>a × h = '+a+' × '+h+'</i><br />= '+areaVal;
+
+    // 平行四边形与剪下三角形、梯形
+    setPts(para,[g.A,g.B,g.C,g.D]);
+    setPts(trap,[g.E,g.B,g.C,g.D]);
+    setPts(triP,[g.A,g.D,g.E]);
+    // 三角形文字位置（靠近斜边中点）
+    var midX=(g.A[0]+g.D[0])/2, midY=(g.A[1]+g.D[1])/2;
+    triTxt.setAttribute('x',px(midX,midY).split(',')[0]);
+    triTxt.setAttribute('y',px(midX,midY).split(',')[1]);
+
+    // 目标长方形 E-F-C-D
+    var ePx=px(g.E[0],g.E[1]).split(','), fPx=px(g.F[0],g.F[1]).split(',');
+    rect.setAttribute('x',ePx[0]); rect.setAttribute('y',px(g.D[0],g.D[1]).split(',')[1]);
+    rect.setAttribute('width',(+fPx[0])-(+ePx[0])); rect.setAttribute('height',OY-(+px(g.D[0],g.D[1]).split(',')[1]));
+
+    // 高虚线 D→E
+    line(hLine,g.D[0],g.D[1],g.E[0],g.E[1]);
+    hMark.setAttribute('x',px(g.E[0],g.E[1]).split(',')[0]);
+    hMark.setAttribute('y',(+px(g.E[0],g.E[1]).split(',')[1])-8);
+    hTxt.setAttribute('x',(+px(g.E[0],g.E[1]).split(',')[0])+18);
+    hTxt.setAttribute('y',px((g.D[0]+g.E[0])/2,(g.D[1]+g.E[1])/2).split(',')[1]);
+
+    // 底 a 标注（平行四边形下方）
+    line(aLine,g.A[0],g.A[1],g.B[0],g.B[1]);
+    // 上移到底边下方一点
+    aLine.setAttribute('y1',(+px(g.A[0],g.A[1]).split(',')[1])+14);
+    aLine.setAttribute('y2',(+px(g.B[0],g.B[1]).split(',')[1])+14);
+    aTxt.setAttribute('x',px((g.A[0]+g.B[0])/2,0).split(',')[0]);
+    aTxt.setAttribute('y',(+px(g.A[0],0).split(',')[1])+28);
+
+    // 长方形长/宽标注（步骤3）
+    line(lenLine,g.E[0],g.E[1],g.F[0],g.F[1]);
+    lenLine.setAttribute('y1',(+px(g.E[0],g.E[1]).split(',')[1])+14);
+    lenLine.setAttribute('y2',(+px(g.F[0],g.F[1]).split(',')[1])+14);
+    lenTxt.setAttribute('x',px((g.E[0]+g.F[0])/2,0).split(',')[0]);
+    lenTxt.setAttribute('y',(+px(g.E[0],0).split(',')[1])+28);
+    line(widLine,g.D[0],g.D[1],g.E[0],g.E[1]);
+    widLine.setAttribute('x1',(+px(g.D[0],g.D[1]).split(',')[0])-14);
+    widLine.setAttribute('x2',(+px(g.E[0],g.E[1]).split(',')[0])-14);
+    widTxt.setAttribute('x',(+px(g.D[0],g.D[1]).split(',')[0])-22);
+    widTxt.setAttribute('y',px(g.D[0],g.D[1]/2).split(',')[1]);
+
+    // 平移箭头
+    arrow.setAttribute('x1',px(g.A[0],g.A[1]).split(',')[0]);
+    arrow.setAttribute('y1',(+px(g.A[0],g.A[1]).split(',')[1])+26);
+    arrow.setAttribute('x2',px(g.B[0],g.B[1]).split(',')[0]);
+    arrow.setAttribute('y2',(+px(g.B[0],g.B[1]).split(',')[1])+26);
+
+    applyStep(step);
+  }
+
+  function applyStep(s){
+    step=s;
+    stepCnt.textContent='第 '+s+' / 3 步';
+    steps.forEach(function(el){ el.classList.toggle('active', +el.getAttribute('data-step')===s); });
+    if(s===1){
+      para.style.opacity='1'; trap.style.opacity='0'; tri.style.opacity='0'; rect.style.opacity='0';
+      hLine.style.opacity='1'; hMark.style.opacity='1'; hTxt.style.opacity='1';
+      aLine.style.opacity='1'; aTxt.style.opacity='1';
+      lenLine.style.opacity='0'; lenTxt.style.opacity='0'; widLine.style.opacity='0'; widTxt.style.opacity='0';
+      arrow.style.opacity='0'; tri.style.transform='translateX(0px)';
+    } else if(s===2){
+      para.style.opacity='0'; trap.style.opacity='1'; tri.style.opacity='1'; rect.style.opacity='1';
+      hLine.style.opacity='1'; hMark.style.opacity='1'; hTxt.style.opacity='1';
+      aLine.style.opacity='0'; aTxt.style.opacity='0';
+      lenLine.style.opacity='0'; lenTxt.style.opacity='0'; widLine.style.opacity='0'; widTxt.style.opacity='0';
+      arrow.style.opacity='1';
+      // 平移量 = 底 a 的像素宽 = a*SCALE
+      tri.style.transition='transform 1.1s cubic-bezier(.22,.61,.36,1)';
+      tri.style.transform='translateX('+(a*SCALE)+'px)';
+    } else {
+      para.style.opacity='0'; trap.style.opacity='1'; tri.style.opacity='1'; rect.style.opacity='1';
+      hLine.style.opacity='0'; hMark.style.opacity='0'; hTxt.style.opacity='0';
+      aLine.style.opacity='0'; aTxt.style.opacity='0';
+      lenLine.style.opacity='1'; lenTxt.style.opacity='1'; widLine.style.opacity='1'; widTxt.style.opacity='1';
+      arrow.style.opacity='0'; tri.style.transition='none';
+      tri.style.transform='translateX('+(a*SCALE)+'px)';
+    }
+  }
+
+  function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+  function playDemo(){
+    clearTimers();
+    tri.style.transition='none'; tri.style.transform='translateX(0px)';
+    applyStep(1);
+    timers.push(setTimeout(function(){ applyStep(2); }, 1400));
+    timers.push(setTimeout(function(){ applyStep(3); }, 3200));
+  }
+
+  aR.addEventListener('input', function(){ clearTimers(); tri.style.transition='none'; tri.style.transform='translateX(0px)'; render(); });
+  hR.addEventListener('input', function(){ clearTimers(); tri.style.transition='none'; tri.style.transform='translateX(0px)'; render(); });
+  slider.addEventListener('input', function(){ clearTimers(); applyStep(+slider.value); });
+  play.addEventListener('click', playDemo);
+  reset.addEventListener('click', function(){ clearTimers(); aR.value=8; hR.value=5; slider.value=1; tri.style.transition='none'; tri.style.transform='translateX(0px)'; render(); });
+  document.getElementById('ctaBtn').addEventListener('click', function(){
+    var b=this, old=b.textContent;
+    b.textContent='在主页私信回复「母题合集」即可领取';
+    setTimeout(function(){ b.textContent=old; }, 2400);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

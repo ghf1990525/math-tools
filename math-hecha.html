@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>和差问题 · 两数和差求各数｜动态交互练习</title>
+<style>
+  :root{
+    --bg-0:#0F172A; --bg-1:#1E293B;
+    --glass:rgba(30,41,59,0.75);
+    --glass-border:rgba(255,255,255,0.15);
+    --c-cyan:#38BDF8; --c-coral:#FB923C; --c-mint:#34D399;
+    --gold:#FBBF24;
+    --radius:24px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+    --font-main:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    --font-num:"DIN Alternate","Montserrat","Arial Black","PingFang SC",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:linear-gradient(160deg,var(--bg-0) 0%,var(--bg-1) 100%) fixed;
+    color:#E2E8F0;
+    font-family:var(--font-main);
+    font-weight:900;
+    letter-spacing:-0.02em;
+    padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 28px);
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:radial-gradient(circle, rgba(148,163,184,.18) 1px, transparent 1px);
+    background-size:24px 24px;
+    opacity:.5;
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .card{
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius);
+    padding:18px;
+    overflow:hidden;
+  }
+  .kicker{font-size:13px;color:var(--c-cyan);letter-spacing:.08em}
+  h1{margin:8px 0 0;font-size:34px;line-height:1.12;letter-spacing:-0.02em;color:#F8FAFC}
+  .sub{margin-top:8px;font-size:14px;color:#94A3B8;line-height:1.5}
+  .q{margin-top:12px;font-size:15px;line-height:1.6;color:#CBD5E1}
+  .q b{color:var(--c-cyan)}
+
+  .field{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .field:first-of-type{margin-top:6px}
+  .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .lab{font-size:14px;color:#94A3B8}
+  .val{font-family:var(--font-num);font-size:26px;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+  .val small{font-family:var(--font-main);font-size:12px;color:#94A3B8;margin-left:4px;letter-spacing:0}
+  .v-cyan{color:var(--c-cyan)} .v-coral{color:var(--c-coral)}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:rgba(148,163,184,.28)}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+    background:#F8FAFC;border:3px solid var(--c-cyan);margin-top:-10px;
+    box-shadow:0 0 16px rgba(56,189,248,.5);transition:transform .18s var(--ease);
+  }
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+  #diff::-webkit-slider-thumb{border-color:var(--c-coral);box-shadow:0 0 16px rgba(251,146,60,.5)}
+  input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:rgba(148,163,184,.28)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#F8FAFC;border:3px solid var(--c-cyan)}
+
+  .ansrow{display:flex;gap:12px;justify-content:space-between}
+  .ansbox{flex:1;border-radius:18px;padding:14px 12px;text-align:center;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.08)}
+  .ansbox .cap{font-size:12px;font-weight:400;color:#94A3B8}
+  .ansbox .big{font-family:var(--font-num);font-weight:900;font-size:76px;line-height:1.02;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;margin-top:4px}
+  .ansbox .big small{font-family:var(--font-main);font-size:14px;color:#94A3B8;margin-left:4px}
+  .ansbox.small .big{color:var(--c-mint)}
+  .ansbox.big .big{color:var(--c-coral)}
+  .formula{margin-top:12px;text-align:center;font-family:var(--font-num);font-weight:900;font-size:18px;color:#E2E8F0;line-height:1.5}
+  .formula i{font-family:var(--font-main);font-style:normal;color:var(--c-cyan)}
+  .formula u{text-decoration:none;color:var(--c-coral)}
+
+  .seg{margin-top:14px}
+  .segrow{margin-top:10px}
+  .seglab{display:flex;justify-content:space-between;font-size:12px;color:#94A3B8;font-weight:400;margin-bottom:5px}
+  .track{height:30px;border-radius:10px;background:rgba(148,163,184,.10);display:flex;overflow:hidden}
+  .segbar{height:100%;width:0;transition:width .5s var(--ease)}
+  .segbar.base-m{background:linear-gradient(90deg,rgba(52,211,153,.45),var(--c-mint))}
+  .segbar.base-b{background:linear-gradient(90deg,rgba(56,189,248,.45),var(--c-cyan))}
+  .segbar.extra{background:repeating-linear-gradient(45deg,var(--c-coral),var(--c-coral) 8px,rgba(251,146,60,.65) 8px,rgba(251,146,60,.65) 16px)}
+  .segbar-wrap{display:flex;width:0;transition:width .5s var(--ease)}
+  .segbar-wrap .base-b{flex:1}
+  .segbar-wrap .extra{flex:0 0 auto}
+
+  .steps{margin-top:4px;display:flex;flex-direction:column;gap:10px}
+  .step{
+    display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;
+    background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.08);
+    opacity:0;transform:translateY(6px);transition:opacity .3s var(--ease),transform .3s var(--ease);
+  }
+  .step.on{opacity:1;transform:translateY(0)}
+  .step .n{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:15px;color:#0F172A;background:var(--c-cyan)}
+  .step:nth-child(2) .n{background:var(--c-coral)}
+  .step:nth-child(3) .n{background:var(--c-mint)}
+  .step p{margin:0;font-size:14px;line-height:1.55;color:#CBD5E1;font-weight:900;letter-spacing:0}
+  .step p b{color:#F8FAFC}
+
+  .btns{display:flex;gap:10px;margin-top:14px}
+  button.act{
+    flex:1;min-height:48px;border-radius:999px;border:1px solid rgba(56,189,248,.5);
+    background:rgba(56,189,248,.16);color:#E0F2FE;font-family:var(--font-main);font-size:15px;font-weight:900;
+    letter-spacing:0;cursor:pointer;transition:all .22s var(--ease);
+  }
+  button.act.ghost{background:rgba(30,41,59,.6);border-color:var(--glass-border);color:#94A3B8}
+  button.act:active{transform:scale(.98)}
+
+  .cta{
+    background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(251,191,36,.45);border-radius:var(--radius);
+    padding:20px 18px 18px;position:relative;overflow:hidden;
+  }
+  .cta::after{
+    content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle,rgba(251,191,36,.22),rgba(251,191,36,0) 68%);pointer-events:none;
+  }
+  .cta h2{margin:0;font-size:18px;line-height:1.5;color:#FDE68A;letter-spacing:0}
+  .cta p{margin:10px 0 0;font-size:14px;line-height:1.65;color:#CBD5E1;font-weight:900;letter-spacing:0}
+  .cta .pill{
+    margin-top:16px;display:flex;align-items:center;justify-content:center;
+    width:100%;min-height:48px;border-radius:999px;border:0;cursor:pointer;
+    background:linear-gradient(135deg,#FB923C 0%,#F97316 100%);
+    color:#1C1917;font-family:var(--font-main);font-size:16px;font-weight:900;letter-spacing:0;
+    box-shadow:0 10px 28px rgba(251,146,60,.28);
+  }
+  .foot{text-align:center;font-size:12px;color:#475569;letter-spacing:0;padding:4px 0 8px}
+  @media (max-width:360px){
+    h1{font-size:28px}
+    .ansbox .big{font-size:62px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="card">
+    <div class="kicker">三年级 · 新课标必考</div>
+    <h1>和差问题</h1>
+    <div class="sub">小数 =（和 − 差）÷ 2，大数 = 小数 + 差</div>
+    <p class="q">哥哥和弟弟一共有 <b>50 颗糖</b>，哥哥比弟弟多 <b>12 颗</b>。两人各有几颗糖？</p>
+  </section>
+
+  <section class="card">
+    <div class="field">
+      <div class="row"><span class="lab">两人一共有（和）</span><span class="val v-cyan" id="vSum">50<small>颗</small></span></div>
+      <input id="sum" type="range" min="10" max="100" step="1" value="50" aria-label="两人糖数之和" />
+    </div>
+    <div class="field">
+      <div class="row"><span class="lab">哥哥比弟弟多（差）</span><span class="val v-coral" id="vDiff">12<small>颗</small></span></div>
+      <input id="diff" type="range" min="0" max="100" step="1" value="12" aria-label="哥哥比弟弟多的颗数" />
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="ansrow">
+      <div class="ansbox small"><div class="cap">弟弟（小数）</div><div class="big" id="ansSmall">19<small>颗</small></div></div>
+      <div class="ansbox big"><div class="cap">哥哥（大数）</div><div class="big" id="ansBig">31<small>颗</small></div></div>
+    </div>
+    <div class="formula" id="formula"><i>(50 − 12) ÷ 2 = 19</i> · <u>19 + 12 = 31</u></div>
+
+    <div class="seg">
+      <div class="segrow">
+        <div class="seglab"><span>哥哥（大数）</span><span id="segBigLab">31 颗</span></div>
+        <div class="track"><div class="segbar-wrap" id="wrapBig"><div class="base-b" id="bigBase"></div><div class="extra" id="bigExtra"></div></div></div>
+      </div>
+      <div class="segrow">
+        <div class="seglab"><span>弟弟（小数）</span><span id="segSmallLab">19 颗</span></div>
+        <div class="track"><div class="segbar base-m" id="smallBar"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="steps" id="steps">
+      <div class="step"><div class="n">1</div><p>先求小数：<b id="s1">(50 − 12) ÷ 2 = 19 颗</b></p></div>
+      <div class="step"><div class="n">2</div><p>再求大数：<b id="s2">19 + 12 = 31 颗</b></p></div>
+      <div class="step"><div class="n">3</div><p>验算：<b id="s3">19 + 31 = 50，31 − 19 = 12</b></p></div>
+    </div>
+    <div class="btns">
+      <button class="act" id="play">分步演示</button>
+      <button class="act ghost" id="reset">恢复原题</button>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>家长伴学提示</h2>
+    <p>想让孩子系统吃透小学 3-6 年级全部 13 大核心应用题母题？主页/私信回复「母题合集」获取完整动态交互训练库</p>
+    <button class="pill" id="ctaBtn">私信回复「母题合集」</button>
+  </section>
+
+  <div class="foot">拖动滑杆改和或差，看两人各分到几颗 · 斜纹段就是多出的差</div>
+</div>
+
+<script>
+(function(){
+  var sumEl=document.getElementById('sum');
+  var diffEl=document.getElementById('diff');
+  var vSum=document.getElementById('vSum');
+  var vDiff=document.getElementById('vDiff');
+  var ansSmall=document.getElementById('ansSmall');
+  var ansBig=document.getElementById('ansBig');
+  var formula=document.getElementById('formula');
+  var wrapBig=document.getElementById('wrapBig');
+  var bigBase=document.getElementById('bigBase');
+  var bigExtra=document.getElementById('bigExtra');
+  var smallBar=document.getElementById('smallBar');
+  var segBigLab=document.getElementById('segBigLab');
+  var segSmallLab=document.getElementById('segSmallLab');
+  var s1=document.getElementById('s1');
+  var s2=document.getElementById('s2');
+  var s3=document.getElementById('s3');
+  var steps=Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var timers=[];
+
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+
+  function normalize(){
+    var s=+sumEl.value;
+    var d=+diffEl.value;
+    if(d>s-2) d=s-2;
+    if(d<0) d=0;
+    if((s-d)%2!==0) d=Math.max(0,d-1);
+    diffEl.value=d;
+    return {s:s,d:d};
+  }
+
+  function render(){
+    var v=normalize();
+    var s=v.s,d=v.d;
+    var small=(s-d)/2;
+    var big=small+d;
+
+    vSum.innerHTML=s+'<small>颗</small>';
+    vDiff.innerHTML=d+'<small>颗</small>';
+    ansSmall.innerHTML=small+'<small>颗</small>';
+    ansBig.innerHTML=big+'<small>颗</small>';
+    formula.innerHTML='<i>('+s+' − '+d+') ÷ 2 = '+small+'</i> · <u>'+small+' + '+d+' = '+big+'</u>';
+    s1.textContent='('+s+' − '+d+') ÷ 2 = '+small+' 颗';
+    s2.textContent=small+' + '+d+' = '+big+' 颗';
+    s3.textContent=small+' + '+big+' = '+s+'，'+big+' − '+small+' = '+d;
+
+    segBigLab.textContent=big+' 颗';
+    segSmallLab.textContent=small+' 颗';
+    var bigPct=s?big/s*100:0;
+    var smallPct=s?small/s*100:0;
+    var extraPct=big?d/big*100:0;
+    wrapBig.style.width=bigPct+'%';
+    bigExtra.style.flexBasis=extraPct+'%';
+    smallBar.style.width=smallPct+'%';
+  }
+
+  function playSteps(){
+    clearTimers();
+    steps.forEach(function(st){st.classList.remove('on');});
+    wrapBig.style.width='0%';smallBar.style.width='0%';
+    timers.push(setTimeout(function(){steps[0].classList.add('on');},200));
+    timers.push(setTimeout(function(){render();},420));
+    timers.push(setTimeout(function(){steps[1].classList.add('on');},900));
+    timers.push(setTimeout(function(){steps[2].classList.add('on');},1500));
+  }
+
+  sumEl.addEventListener('input',function(){clearTimers();steps.forEach(function(st){st.classList.add('on');});render();});
+  diffEl.addEventListener('input',function(){clearTimers();steps.forEach(function(st){st.classList.add('on');});render();});
+
+  document.getElementById('play').addEventListener('click',playSteps);
+  document.getElementById('reset').addEventListener('click',function(){
+    sumEl.value=50;diffEl.value=12;playSteps();
+  });
+
+  document.getElementById('ctaBtn').addEventListener('click',function(){
+    var b=this,old=b.textContent;
+    b.textContent='在主页私信回复「母题合集」即可领取';
+    setTimeout(function(){b.textContent=old;},2400);
+  });
+
+  steps.forEach(function(st){st.classList.add('on');});
+  render();
+})();
+</script>
+</body>
+</html>

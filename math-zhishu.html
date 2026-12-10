@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>植树问题 · 两端都种｜动态交互练习</title>
+<style>
+  :root{
+    --bg-0:#0F172A; --bg-1:#1E293B;
+    --glass:rgba(30,41,59,0.75);
+    --glass-border:rgba(255,255,255,0.15);
+    --c-cyan:#38BDF8; --c-coral:#FB923C; --c-mint:#34D399;
+    --gold:#FBBF24;
+    --radius:24px;
+    --safe-top:15%; --safe-bottom:20%;
+    --ease:cubic-bezier(.22,.61,.36,1);
+    --font-main:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    --font-num:"DIN Alternate","Montserrat","Arial Black","PingFang SC",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:linear-gradient(160deg,var(--bg-0) 0%,var(--bg-1) 100%) fixed;
+    color:#E2E8F0;
+    font-family:var(--font-main);
+    font-weight:900;
+    letter-spacing:-0.02em;
+    padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 28px);
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:radial-gradient(circle, rgba(148,163,184,.18) 1px, transparent 1px);
+    background-size:24px 24px;
+    opacity:.5;
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .card{
+    background:var(--glass);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius);
+    padding:18px 18px;
+    overflow:hidden;
+  }
+  .kicker{font-size:13px;color:var(--c-cyan);letter-spacing:.08em}
+  h1{margin:8px 0 0;font-size:34px;line-height:1.12;letter-spacing:-0.02em;color:#F8FAFC}
+  .sub{margin-top:8px;font-size:14px;color:#94A3B8;line-height:1.5}
+  .q{margin-top:12px;font-size:15px;line-height:1.6;color:#CBD5E1}
+  .q b{color:var(--c-cyan)}
+
+  /* 参数滑杆 */
+  .field{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .field:first-of-type{margin-top:6px}
+  .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .lab{font-size:14px;color:#94A3B8}
+  .val{font-family:var(--font-num);font-size:26px;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+  .val small{font-family:var(--font-main);font-size:12px;color:#94A3B8;margin-left:4px;letter-spacing:0}
+  .v-cyan{color:var(--c-cyan)} .v-coral{color:var(--c-coral)} .v-mint{color:var(--c-mint)}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:6px;border-radius:999px;background:rgba(148,163,184,.28);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+    background:#F8FAFC;border:3px solid var(--c-cyan);margin-top:-10px;
+    box-shadow:0 0 16px rgba(56,189,248,.5);
+    transition:transform .18s var(--ease);
+  }
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+  input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:rgba(148,163,184,.28)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#F8FAFC;border:3px solid var(--c-cyan)}
+
+  /* 模式切换 */
+  .segs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .seg{
+    min-height:46px;border-radius:14px;border:1px solid var(--glass-border);
+    background:rgba(30,41,59,.6);color:#94A3B8;font-family:var(--font-main);
+    font-size:13px;font-weight:900;letter-spacing:0;cursor:pointer;
+    transition:all .22s var(--ease);
+  }
+  .seg[aria-pressed="true"]{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.55);color:#E0F2FE}
+
+  /* 结果 */
+  .result{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .big{font-family:var(--font-num);font-weight:900;font-size:96px;line-height:.92;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;color:var(--c-mint)}
+  .big small{font-family:var(--font-main);font-size:16px;color:#94A3B8;margin-left:6px;letter-spacing:0}
+  .formula{font-family:var(--font-num);font-weight:900;font-size:22px;color:#E2E8F0;letter-spacing:-0.01em;text-align:right;line-height:1.4}
+  .formula i{font-family:var(--font-main);font-style:normal;color:var(--c-cyan)}
+  .formula u{text-decoration:none;color:var(--c-coral)}
+
+  /* 路面 */
+  .road{margin-top:16px;position:relative;height:120px}
+  .road .base{position:absolute;left:0;right:0;bottom:26px;height:6px;border-radius:999px;background:linear-gradient(90deg,rgba(56,189,248,.15),rgba(56,189,248,.5))}
+  .road .tick{position:absolute;bottom:20px;width:2px;height:18px;background:rgba(226,232,240,.45);transform:translateX(-1px)}
+  .tree{position:absolute;bottom:30px;transform:translateX(-50%);width:18px;height:34px;opacity:0;transition:opacity .3s var(--ease),bottom .3s var(--ease)}
+  .tree.on{opacity:1}
+  .tree svg{display:block;width:100%;height:100%}
+  .road .meter{position:absolute;bottom:2px;transform:translateX(-50%);font-family:var(--font-num);font-weight:900;font-size:9px;color:#64748B;white-space:nowrap}
+
+  /* 分步 */
+  .steps{margin-top:6px;display:flex;flex-direction:column;gap:10px}
+  .step{
+    display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;
+    background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.08);
+    opacity:0;transform:translateY(6px);transition:opacity .3s var(--ease),transform .3s var(--ease);
+  }
+  .step.on{opacity:1;transform:translateY(0)}
+  .step .n{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:15px;color:#0F172A;background:var(--c-cyan)}
+  .step:nth-child(2) .n{background:var(--c-coral)}
+  .step:nth-child(3) .n{background:var(--c-mint)}
+  .step p{margin:0;font-size:14px;line-height:1.55;color:#CBD5E1;font-weight:900;letter-spacing:0}
+  .step p b{color:#F8FAFC}
+
+  .btns{display:flex;gap:10px;margin-top:14px}
+  button.act{
+    flex:1;min-height:48px;border-radius:999px;border:1px solid rgba(56,189,248,.5);
+    background:rgba(56,189,248,.16);color:#E0F2FE;font-family:var(--font-main);font-size:15px;font-weight:900;
+    letter-spacing:0;cursor:pointer;transition:all .22s var(--ease);
+  }
+  button.act.ghost{background:rgba(30,41,59,.6);border-color:var(--glass-border);color:#94A3B8}
+  button.act:active{transform:scale(.98)}
+
+  /* 家长伴学提示卡 */
+  .cta{
+    background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(251,191,36,.45);border-radius:var(--radius);
+    padding:20px 18px 18px;position:relative;overflow:hidden;
+  }
+  .cta::after{
+    content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle,rgba(251,191,36,.22),rgba(251,191,36,0) 68%);
+    pointer-events:none;
+  }
+  .cta h2{margin:0;font-size:18px;line-height:1.5;color:#FDE68A;letter-spacing:0}
+  .cta p{margin:10px 0 0;font-size:14px;line-height:1.65;color:#CBD5E1;font-weight:900;letter-spacing:0}
+  .cta .pill{
+    margin-top:16px;display:flex;align-items:center;justify-content:center;
+    width:100%;min-height:48px;border-radius:999px;border:0;cursor:pointer;
+    background:linear-gradient(135deg,#FB923C 0%,#F97316 100%);
+    color:#1C1917;font-family:var(--font-main);font-size:16px;font-weight:900;letter-spacing:0;
+    box-shadow:0 10px 28px rgba(251,146,60,.28);
+  }
+  .foot{text-align:center;font-size:12px;color:#475569;letter-spacing:0;padding:4px 0 8px}
+  @media (max-width:360px){
+    h1{font-size:28px}
+    .big{font-size:78px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="card">
+    <div class="kicker">三年级 · 新课标必考</div>
+    <h1>植树问题</h1>
+    <div class="sub">两端都种：棵数 = 总长 ÷ 间距 + 1</div>
+    <p class="q">在一条长 <b>100 米</b> 的小路一旁种树，每隔 <b>20 米</b> 种一棵，两端都要种，一共需要多少棵树？</p>
+  </section>
+
+  <section class="card">
+    <div class="field">
+      <div class="row"><span class="lab">小路总长</span><span class="val v-cyan" id="vLen">100<small>米</small></span></div>
+      <input id="len" type="range" min="20" max="200" step="10" value="100" aria-label="小路总长" />
+    </div>
+    <div class="field">
+      <div class="row"><span class="lab">每隔</span><span class="val v-coral" id="vGap">20<small>米一棵</small></span></div>
+      <input id="gap" type="range" min="5" max="50" step="5" value="20" aria-label="间隔距离" />
+    </div>
+    <div class="field">
+      <div class="row"><span class="lab">种法</span></div>
+      <div class="segs" role="group" aria-label="种法">
+        <button class="seg" data-mode="both" aria-pressed="true">两端都种</button>
+        <button class="seg" data-mode="one" aria-pressed="false">只种一端</button>
+        <button class="seg" data-mode="none" aria-pressed="false">两端不种</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="result">
+      <div class="big" id="answer">6<small>棵</small></div>
+      <div class="formula" id="formula"><i>100 ÷ 20 = 5</i><br /><u>5 + 1 = 6</u></div>
+    </div>
+
+    <div class="road" id="road" aria-hidden="true">
+      <div class="base"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="steps" id="steps">
+      <div class="step"><div class="n">1</div><p>先算间隔数：<b id="s1">100 ÷ 20 = 5 段</b></p></div>
+      <div class="step"><div class="n">2</div><p id="s2">再看两端：<b>两端都要种，棵数比段数多 1</b></p></div>
+      <div class="step"><div class="n">3</div><p>算出棵数：<b id="s3">5 + 1 = 6 棵</b></p></div>
+    </div>
+    <div class="btns">
+      <button class="act" id="play">分步演示</button>
+      <button class="act ghost" id="reset">恢复原题</button>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>家长伴学提示</h2>
+    <p>想让孩子系统吃透小学 3-6 年级全部 12 大核心应用题母题？主页/私信回复【母题合集】获取完整动态交互训练库</p>
+    <button class="pill" id="ctaBtn">私信回复【母题合集】</button>
+  </section>
+
+  <div class="foot">拖动滑杆，看棵树怎么变 · 换种法，口诀也跟着变</div>
+</div>
+
+<script>
+(function () {
+  var lenEl = document.getElementById('len');
+  var gapEl = document.getElementById('gap');
+  var vLen = document.getElementById('vLen');
+  var vGap = document.getElementById('vGap');
+  var answer = document.getElementById('answer');
+  var formula = document.getElementById('formula');
+  var road = document.getElementById('road');
+  var s1 = document.getElementById('s1');
+  var s2 = document.getElementById('s2');
+  var s3 = document.getElementById('s3');
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var mode = 'both';
+  var timers = [];
+  var TREE = '<svg viewBox="0 0 18 34"><rect x="7.6" y="22" width="2.8" height="11" rx="1" fill="#B45309"/><path d="M9 1 L17 14 H1 Z" fill="#34D399"/><path d="M9 9 L16 22 H2 Z" fill="#10B981"/></svg>';
+
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  function treeCount(seg, m) {
+    if (m === 'both') return seg + 1;
+    if (m === 'one') return seg;
+    return Math.max(0, seg - 1);
+  }
+
+  function render(animate) {
+    var L = +lenEl.value;
+    var g = +gapEl.value;
+    var seg = Math.floor(L / g);
+    var n = treeCount(seg, mode);
+
+    vLen.innerHTML = L + '<small>米</small>';
+    vGap.innerHTML = g + '<small>米一棵</small>';
+    answer.innerHTML = n + '<small>棵</small>';
+
+    var segTxt = L + ' ÷ ' + g + ' = ' + seg + ' 段';
+    var tail = mode === 'both' ? seg + ' + 1 = ' + n : (mode === 'one' ? seg + ' = ' + n : seg + ' − 1 = ' + n);
+    formula.innerHTML = '<i>' + L + ' ÷ ' + g + ' = ' + seg + '</i><br /><u>' + tail + '</u>';
+    s1.textContent = segTxt;
+    s2.innerHTML = mode === 'both'
+      ? '<b>两端都要种，棵数比段数多 1</b>'
+      : (mode === 'one' ? '<b>只种一端，棵数和段数一样多</b>' : '<b>两端都不种，棵数比段数少 1</b>');
+    s3.textContent = tail + ' 棵';
+
+    // 路面：端点 + 每个间隔点
+    var old = road.querySelectorAll('.tree, .tick, .meter');
+    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+
+    var gap = 100 / Math.max(1, seg);
+    var size = seg >= 18 ? 10 : (seg >= 12 ? 13 : 18);
+    var idx = 0;
+    for (var k = 0; k <= seg; k++) {
+      var pct = k * gap;
+      var tick = document.createElement('div');
+      tick.className = 'tick';
+      tick.style.left = pct + '%';
+      road.appendChild(tick);
+
+      var planted = mode === 'both' || (mode === 'one' && k > 0) || (mode === 'none' && k > 0 && k < seg);
+      if (planted) {
+        var t = document.createElement('div');
+        t.className = 'tree';
+        t.style.left = pct + '%';
+        t.style.width = size + 'px';
+        t.style.height = (size * 1.9) + 'px';
+        t.innerHTML = TREE;
+        road.appendChild(t);
+        if (animate) {
+          (function (el, order) {
+            timers.push(setTimeout(function () { el.classList.add('on'); }, 40 + order * 26));
+          })(t, idx);
+        } else {
+          t.classList.add('on');
+        }
+        idx++;
+      }
+
+      if (k === 0 || k === seg) {
+        var m = document.createElement('div');
+        m.className = 'meter';
+        m.style.left = pct + '%';
+        m.textContent = k === 0 ? '0' : L + 'm';
+        road.appendChild(m);
+      }
+    }
+  }
+
+  function playSteps() {
+    clearTimers();
+    steps.forEach(function (s) { s.classList.remove('on'); });
+    render(true);
+    steps.forEach(function (s, i) {
+      timers.push(setTimeout(function () { s.classList.add('on'); }, 260 + i * 620));
+    });
+  }
+
+  lenEl.addEventListener('input', function () { clearTimers(); steps.forEach(function (s) { s.classList.add('on'); }); render(false); });
+  gapEl.addEventListener('input', function () { clearTimers(); steps.forEach(function (s) { s.classList.add('on'); }); render(false); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.seg'), function (b) {
+    b.addEventListener('click', function () {
+      mode = b.getAttribute('data-mode');
+      Array.prototype.forEach.call(document.querySelectorAll('.seg'), function (x) {
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      clearTimers();
+      steps.forEach(function (s) { s.classList.add('on'); });
+      render(true);
+    });
+  });
+
+  document.getElementById('play').addEventListener('click', playSteps);
+  document.getElementById('reset').addEventListener('click', function () {
+    lenEl.value = 100; gapEl.value = 20; mode = 'both';
+    Array.prototype.forEach.call(document.querySelectorAll('.seg'), function (x) {
+      x.setAttribute('aria-pressed', x.getAttribute('data-mode') === 'both' ? 'true' : 'false');
+    });
+    playSteps();
+  });
+
+  // 私域钩子：不跳转、不外链，仅提示
+  document.getElementById('ctaBtn').addEventListener('click', function () {
+    var b = this;
+    var old = b.textContent;
+    b.textContent = '在主页私信回复【母题合集】即可领取';
+    setTimeout(function () { b.textContent = old; }, 2400);
+  });
+
+  steps.forEach(function (s) { s.classList.add('on'); });
+  render(true);
+})();
+</script>
+</body>
+</html>

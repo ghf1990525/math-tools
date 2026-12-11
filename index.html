@@ -55,18 +55,6 @@
   .kicker{font-size:12px;color:var(--c-cyan);letter-spacing:.16em}
   h1{margin:10px 0 0;font-size:32px;line-height:1.16;color:#F8FAFC}
   .sub{margin-top:10px;font-size:14px;font-weight:400;color:#94A3B8;line-height:1.62;letter-spacing:0}
-  .stats{display:flex;gap:10px;margin-top:18px}
-  .stat{
-    flex:1;border-radius:16px;padding:12px 14px;
-    background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.08);
-  }
-  .stat b{display:block;font-family:var(--font-num);font-size:34px;line-height:1;color:var(--c-cyan);font-variant-numeric:tabular-nums}
-  .stat.mint b{color:var(--c-mint)}
-  .stat.gold b{color:var(--gold)}
-  .stat span{display:block;margin-top:6px;font-size:12px;font-weight:400;color:#94A3B8;letter-spacing:0}
-  .bar{height:7px;border-radius:999px;background:rgba(148,163,184,.22);margin-top:14px;overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:999px;width:15%;
-    background:linear-gradient(90deg,var(--c-cyan),var(--c-mint))}
 
   /* 一级系列切换 Tab */
   .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;
@@ -97,10 +85,6 @@
   a.lesson:hover{border-color:rgba(56,189,248,.32);box-shadow:0 10px 28px rgba(56,189,248,.10)}
   .lesson-main{flex:1;min-width:0}
   .lesson-head{display:flex;align-items:center;gap:8px}
-  .badge{font-size:11px;letter-spacing:.06em;padding:5px 10px;border-radius:999px;
-    background:rgba(52,211,153,.14);color:var(--c-mint);border:1px solid rgba(52,211,153,.32)}
-  .badge-geo{font-size:11px;letter-spacing:.04em;padding:5px 10px;border-radius:999px;
-    background:rgba(251,191,36,.14);color:var(--gold);border:1px solid rgba(251,191,36,.32)}
   .grade{font-size:12px;font-weight:400;color:#94A3B8;letter-spacing:0}
   .lesson h3{margin:10px 0 0;font-size:20px;line-height:1.3;color:#F8FAFC}
   .lesson p{margin:7px 0 0;font-size:12.5px;font-weight:400;color:#94A3B8;line-height:1.6;letter-spacing:0}
@@ -109,57 +93,25 @@
     background:linear-gradient(135deg,var(--c-cyan),var(--c-mint));
     color:#0F172A;font-weight:800;font-size:13.5px;letter-spacing:0;white-space:nowrap;
     box-shadow:0 6px 18px rgba(56,189,248,.26)}
+  /* 待整理母题：柔和暗色状态标签，无锁头、无商业色、无点击态 */
+  .is-pending{cursor:default}
+  .pill-pending{flex:none;display:inline-flex;align-items:center;justify-content:center;
+    min-height:44px;padding:0 16px;border-radius:999px;
+    background:rgba(148,163,184,.10);color:#94A3B8;
+    border:1px solid rgba(148,163,184,.16);
+    font-weight:700;font-size:13px;letter-spacing:0;white-space:nowrap}
 
-  /* 锁定卡 */
-  .is-locked{display:block;border-color:rgba(251,191,36,.16);padding:14px}
-  .is-locked h3{color:#CBD5E1;font-size:16px;margin-top:10px;line-height:1.35}
-  .is-locked p{font-size:11.5px;line-height:1.5;margin-top:6px;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .lockwrap{display:inline-flex;color:var(--gold)}
-  .lock{width:20px;height:20px}
-  .pill-lock{display:flex;width:100%;justify-content:center;
-    background:rgba(251,191,36,.10);color:var(--gold);
-    border:1px dashed rgba(251,191,36,.42);
-    font-size:11.5px;min-height:34px;border-radius:999px;padding:0 10px;margin-top:12px}
-  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .stack{display:flex;flex-direction:column;gap:12px}
-
-  /* 独立分享卡 */
-  .share{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.32)}
-  .share .lab{font-size:12px;color:#94A3B8;font-weight:400;letter-spacing:0}
-  .share .linkrow{display:flex;gap:8px;align-items:center;margin-top:10px}
-  .share .url{flex:1;min-width:0;font-family:var(--font-num);font-size:11.5px;font-weight:400;
-    color:var(--gold);background:rgba(15,23,42,.6);border:1px solid rgba(251,191,36,.22);
-    border-radius:12px;padding:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .share .copy{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:0;cursor:pointer;
-    background:linear-gradient(135deg,var(--gold),#FDE68A);color:#0F172A;
-    font-family:var(--font-main);font-weight:900;font-size:13px}
-  .share .hint{margin-top:10px;font-size:11.5px;font-weight:400;color:#94A3B8;line-height:1.6;letter-spacing:0}
 
   .empty{font-size:13px;font-weight:400;color:#94A3B8;line-height:1.6;letter-spacing:0;text-align:center}
 
-  /* 底部转化卡 */
-  .promo{
-    margin-top:12px;
-    background:linear-gradient(150deg, rgba(251,191,36,.14), rgba(30,41,59,.86) 58%);
-    border:1px solid rgba(251,191,36,.42);
-    box-shadow:0 14px 40px rgba(251,191,36,.10);
-  }
-  .promo .tag{display:inline-block;font-size:11px;letter-spacing:.1em;color:var(--gold);
-    border:1px solid rgba(251,191,36,.42);border-radius:999px;padding:5px 11px}
-  .promo h2{margin:14px 0 0;font-size:23px;line-height:1.32;color:#F8FAFC}
-  .promo h2 em{font-style:normal;color:var(--gold)}
-  .promo p{margin:10px 0 0;font-size:13px;font-weight:400;color:#CBD5E1;line-height:1.68;letter-spacing:0}
-  .promo .btn{display:flex;align-items:center;justify-content:center;
-    margin-top:18px;min-height:50px;border-radius:999px;
-    font-size:15px;color:#0F172A;
-    background:linear-gradient(135deg,var(--gold),#FDE68A);
-    box-shadow:0 10px 26px rgba(251,191,36,.30)}
+  /* 底部柔和引导文字：低干扰、无边框无背景，仅一行浅色小字 */
+  .soft-note{margin:8px 4px 2px;font-size:12px;font-weight:400;color:#64748B;
+    line-height:1.7;letter-spacing:0;text-align:center}
 
   footer{margin:18px 4px 0;font-size:11px;font-weight:400;color:#475569;line-height:1.7;letter-spacing:0;text-align:center}
   @media (max-width:360px){
     h1{font-size:28px}
-    .stat b{font-size:28px}
     .tab{font-size:12px}
   }
   /* 窄屏：收紧卡片右侧胶囊，避免标题被迫折行 */
@@ -179,12 +131,6 @@
     <div class="kicker">MATH · GRADE 3–6</div>
     <h1>小学数学<br />动态交互训练馆</h1>
     <p class="sub">每道母题配动画精讲 + 可拖滑块的交互练习页，先看懂，再动手改数字。</p>
-    <div class="stats">
-      <div class="stat"><b>2</b><span>已解锁母题</span></div>
-      <div class="stat mint"><b>13</b><span>核心母题总数</span></div>
-      <div class="stat gold"><b>2</b><span>几何图解期数</span></div>
-    </div>
-    <div class="bar"><i></i></div>
   </header>
 
   <div class="tabs" role="tablist" aria-label="系列切换">
@@ -196,12 +142,12 @@
   <div class="panel on" data-series="mother" role="tabpanel">
     <div class="sec-head">
       <span class="rule"></span>
-      <div class="sec-txt"><h2>已解锁 · 免费体验</h2></div>
+      <div class="sec-txt"><h2>小学数学13大母题</h2></div>
     </div>
+    <div class="stack">
       <a class="card lesson" href="math-zhishu.html">
         <div class="lesson-main">
           <div class="lesson-head">
-            <span class="badge">已解锁</span>
             <span class="grade">三年级</span>
           </div>
           <h3>植树问题 · 两端都种</h3>
@@ -212,7 +158,6 @@
       <a class="card lesson" href="math-hecha.html">
         <div class="lesson-main">
           <div class="lesson-head">
-            <span class="badge">已解锁</span>
             <span class="grade">三年级</span>
           </div>
           <h3>和差问题 · 两数和差求各数</h3>
@@ -220,148 +165,131 @@
         </div>
         <span class="pill-go">开始演练 →</span>
       </a>
-
-    <div class="sec-head">
-      <span class="rule"></span>
-      <div class="sec-txt">
-        <h2>小学 3-6 年级核心母题训练库</h2>
-        <p>覆盖新课标高频重难点 · 数形结合分步通关</p>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">四年级</span>
+          </div>
+          <h3>鸡兔同笼</h3>
+          <p>假设法一步到位，头脚差反推两只数量</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">四年级</span>
+          </div>
+          <h3>和倍问题</h3>
+          <p>已知和与倍数，先求和对应的总份数</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">四年级</span>
+          </div>
+          <h3>差倍问题</h3>
+          <p>已知差与倍数，用份数差换出每份量</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">四年级</span>
+          </div>
+          <h3>年龄问题</h3>
+          <p>年龄差永远不变，倍数逐年变小</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">四年级</span>
+          </div>
+          <h3>平均数问题</h3>
+          <p>移多补少，总量除以总份数</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">五年级</span>
+          </div>
+          <h3>盈亏问题</h3>
+          <p>两次分配一盈一亏，用总量差除以每份差</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">五年级</span>
+          </div>
+          <h3>行程问题·相遇追及</h3>
+          <p>相遇看速度和，追及看速度差</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">五年级</span>
+          </div>
+          <h3>火车过桥</h3>
+          <p>从车头上桥到车尾离桥，路程要多算一个车身长</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">六年级</span>
+          </div>
+          <h3>工程问题</h3>
+          <p>把总量看作单位 1，效率按天拆算</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">六年级</span>
+          </div>
+          <h3>流水行船</h3>
+          <p>顺水加船速、逆水减水速</p>
+        </div>
+        <span class="pill-pending">整理中</span>
+      </div>
+      <div class="card lesson is-pending">
+        <div class="lesson-main">
+          <div class="lesson-head">
+            <span class="grade">六年级</span>
+          </div>
+          <h3>浓度问题</h3>
+          <p>溶质守恒，抓住不变量列等式</p>
+        </div>
+        <span class="pill-pending">整理中</span>
       </div>
     </div>
-    <div class="grid">
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">四年级</span>
-        </div>
-        <h3>鸡兔同笼</h3>
-        <p>假设法一步到位，头脚差反推两只数量</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">四年级</span>
-        </div>
-        <h3>和倍问题</h3>
-        <p>已知和与倍数，先求和对应的总份数</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">四年级</span>
-        </div>
-        <h3>差倍问题</h3>
-        <p>已知差与倍数，用份数差换出每份量</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">四年级</span>
-        </div>
-        <h3>年龄问题</h3>
-        <p>年龄差永远不变，倍数逐年变小</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">四年级</span>
-        </div>
-        <h3>平均数问题</h3>
-        <p>移多补少，总量除以总份数</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">五年级</span>
-        </div>
-        <h3>盈亏问题</h3>
-        <p>两次分配一盈一亏，用总量差除以每份差</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">五年级</span>
-        </div>
-        <h3>行程问题·相遇追及</h3>
-        <p>相遇看速度和，追及看速度差</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">五年级</span>
-        </div>
-        <h3>火车过桥</h3>
-        <p>从车头上桥到车尾离桥，路程要多算一个车身长</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">六年级</span>
-        </div>
-        <h3>工程问题</h3>
-        <p>把总量看作单位 1，效率按天拆算</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">六年级</span>
-        </div>
-        <h3>流水行船</h3>
-        <p>顺水加船速、逆水减水速</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-      <div class="card lesson is-locked">
-        <div class="lesson-head">
-          <span class="lockwrap"><svg class="lock" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" fill="currentColor" opacity=".18"/><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 1 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.5" fill="currentColor"/></svg></span>
-          <span class="grade">六年级</span>
-        </div>
-        <h3>浓度问题</h3>
-        <p>溶质守恒，抓住不变量列等式</p>
-        <span class="pill-lock">未解锁</span>
-      </div>
-    </div>
-
-    <section class="card promo">
-      <span class="tag">完整训练库</span>
-      <h2>13 大母题，<em>一次吃透</em><br />小学 3-6 年级应用题</h2>
-      <p>主页 / 私信回复「母题合集」一键解锁小学 3-6 年级全部 13 大核心母题交互课件。</p>
-      <div class="btn">私信回复「母题合集」</div>
-    </section>
+    <p class="soft-note">如果想了解其他的母题模型或获取完整交互练习，欢迎随时联系交流。</p>
   </div>
 
-  <!-- 系列二：几何公式动态图解（独立专区，不影响母题售卖体系） -->
+  <!-- 系列二：几何公式动态图解 -->
   <div class="panel" data-series="geometry" role="tabpanel">
     <div class="sec-head">
       <span class="rule"></span>
-      <div class="sec-txt">
-        <h2>小学几何公式动态图解</h2>
-        <p>公式推导 · 数形结合 · 逐帧看懂来龙去脉</p>
-      </div>
+      <div class="sec-txt"><h2>小学几何公式动态图解</h2></div>
     </div>
-
-    <section class="card share">
-      <div class="lab">独立合集链接 · 单独分享给家长</div>
-      <div class="linkrow">
-        <div class="url" id="shareUrl" title="几何公式动态图解合集链接">…/#geometry</div>
-        <button class="copy" id="copyLink">复制链接</button>
-      </div>
-      <div class="hint" id="shareMsg">打开链接自动定位到本专区，与应用题母题的分享和购买体系相互独立。</div>
-    </section>
-
     <div class="stack">
       <a class="card lesson" href="math-trapezoid.html">
         <div class="lesson-main">
           <div class="lesson-head">
-            <span class="badge-geo">几何推导 · 第1期</span>
+            <span class="grade">几何推导 · 第1期</span>
           </div>
           <h3>梯形面积公式推导 · 动态交互图解</h3>
           <p>剪拼法把梯形转成平行四边形，看懂为什么要除以二</p>
@@ -371,25 +299,18 @@
       <a class="card lesson" href="math-parallelogram.html">
         <div class="lesson-main">
           <div class="lesson-head">
-            <span class="badge-geo">几何推导 · 第2期</span>
+            <span class="grade">几何推导 · 第2期</span>
           </div>
-          <h3>平行四边形面积公式推导 · 动态交互图解</h3>
-          <p>割补法沿高剪下三角形平移补成长方形，看懂 S=a×h</p>
+          <h3>平行四边形面积公式推导 · 割补法</h3>
+          <p>割补法把平行四边形转化成长方形，理解底乘高的由来</p>
         </div>
         <span class="pill-go">开始演练 →</span>
       </a>
     </div>
-
-    <section class="card promo">
-      <span class="tag">几何推导系列</span>
-      <h2>公式不再死记，<em>看懂推导</em><br />每一期一张动态图解</h2>
-      <p>想持续收到几何公式动态图解更新？主页 / 私信回复「几何合集」订阅后续期数。</p>
-      <div class="btn">私信回复「几何合集」</div>
-    </section>
+    <p class="soft-note">如果想了解其他的几何公式动态推导，欢迎持续关注后续更新或随时联系交流。</p>
   </div>
 
   <footer>
-    应用题母题 13 个（已开放 2 个）· 几何图解 2 期<br />
     生成于 2026-12-11 · 本页由 math-explainer 自动同步
   </footer>
 
@@ -398,7 +319,6 @@
 (function () {
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
-  var urlEl = document.getElementById('shareUrl');
 
   function activate(kind, updateHash) {
     tabs.forEach(function (t) {
@@ -413,13 +333,6 @@
     }
   }
 
-  // 独立分享链接：几何专区用 #geometry（或 ?series=geometry）
-  if (urlEl) {
-    var base = location.href.split('#')[0].split('?')[0];
-    urlEl.textContent = base + '#geometry';
-    urlEl.title = urlEl.textContent;
-  }
-
   var querySeries = '';
   try { querySeries = new URLSearchParams(location.search).get('series') || ''; } catch (e) {}
   var hashSeries = (location.hash || '').replace(/^#/, '');
@@ -431,34 +344,6 @@
       activate(t.getAttribute('data-series'), true);
     });
   });
-
-  var copyBtn = document.getElementById('copyLink');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', function () {
-      var url = (urlEl ? urlEl.textContent : (location.href.split('#')[0] + '#geometry'));
-      var msg = document.getElementById('shareMsg');
-      function done(text) {
-        if (msg) msg.textContent = text;
-        var b = copyBtn, old = b.textContent;
-        b.textContent = '已复制 ✓';
-        setTimeout(function () { b.textContent = old; }, 2200);
-      }
-      function fallback() {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select(); document.execCommand('copy');
-          document.body.removeChild(ta);
-          done('已复制独立链接，可直接分享给家长');
-        } catch (e) { done('合集链接：' + url); }
-      }
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () { done('已复制独立链接，可直接分享给家长'); }, fallback);
-        } else { fallback(); }
-      } catch (e) { fallback(); }
-    });
-  }
 })();
 </script>
 </body>

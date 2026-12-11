@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>鸡兔同笼 · 假设法 | 小学数学13大母题</title>
+<style>
+:root{
+  --bg-0:#0F172A; --bg-1:#1E293B; --glass:linear-gradient(160deg,rgba(30,41,59,.9),rgba(15,23,42,.92));
+  --border:rgba(255,255,255,.15); --cyan:#38BDF8; --orange:#FB923C; --mint:#34D399;
+  --ink:#e2e8f0; --muted:#94a3b8;
+  --font-main:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-num:"DIN Alternate","Montserrat","Arial Black",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:linear-gradient(165deg,var(--bg-0),var(--bg-1));color:var(--ink);font-family:var(--font-main)}
+body{padding:18px 14px 40px;max-width:760px;margin:0 auto}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.title{text-align:center;margin:4px 0 16px}
+.title h1{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.title p{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* ===== 上半区 · SVG 动态教具舞台 ===== */
+.stage{
+  background:var(--glass);border:1px solid var(--border);border-radius:22px;
+  backdrop-filter:blur(12px);padding:18px 16px 16px;margin-bottom:14px;
+}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.stage-head .lbl{font-size:14px;font-weight:900;color:var(--cyan)}
+.stage-head .cnt{font-size:12px;color:var(--muted)}
+.stage-head .cnt b{font-family:var(--font-num);font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+#scene{width:100%;height:auto;display:block;border-radius:14px;background:rgba(15,23,42,.45)}
+.controls{margin-top:14px}
+.btn-row{display:flex;gap:10px;margin-bottom:12px}
+.btn{
+  min-height:46px;flex:1;border-radius:12px;border:1px solid var(--border);
+  background:rgba(30,41,59,.85);color:var(--ink);font-family:var(--font-main);
+  font-weight:900;font-size:14px;cursor:pointer;transition:border-color .2s,background .2s;
+}
+.btn:active{transform:scale(.98)}
+.btn.play{border-color:var(--cyan);color:var(--cyan)}
+.btn.play.running{border-color:var(--orange);color:var(--orange)}
+.ctl{display:flex;align-items:center;gap:10px;margin:10px 0}
+.ctl label{font-size:12px;color:var(--muted);min-width:56px}
+.ctl input[type=range]{flex:1;height:44px;accent-color:var(--cyan)}
+.ctl .v{font-family:var(--font-num);font-size:17px;font-weight:900;color:var(--cyan);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.ctl.num input[type=range]{accent-color:var(--orange)}
+.ctl.num .v{color:var(--orange)}
+.stage-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
+
+/* ===== 下半区 · 3 步奥数解题板书 ===== */
+.board{background:var(--glass);border:1px solid var(--border);border-radius:22px;backdrop-filter:blur(12px);padding:16px}
+.board h2{font-size:14px;font-weight:900;color:var(--muted);margin-bottom:12px}
+.step{
+  border-radius:14px;border:1px solid rgba(255,255,255,.08);
+  background:rgba(15,23,42,.5);padding:12px 14px;margin-bottom:10px;
+  transition:border-color .25s,background .25s,opacity .25s;opacity:.42;
+}
+.step.active{opacity:1}
+.step[data-step="1"]{--c:var(--cyan)}
+.step[data-step="2"]{--c:var(--orange)}
+.step[data-step="3"]{--c:var(--mint)}
+.step.active{border-color:var(--c);background:rgba(30,41,59,.8);box-shadow:0 0 0 1px var(--c) inset}
+.step .hd{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;color:var(--c)}
+.step .hd .no{font-family:var(--font-num);font-size:16px}
+.step .eq{font-family:var(--font-num);font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff;margin-top:8px;letter-spacing:.01em}
+.step .eq .hi{color:var(--c)}
+.step .ex{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.55}
+
+.footer{text-align:center;font-size:12px;color:#64748b;margin:18px 6px 0;line-height:1.7}
+</style>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true">
+  <!-- 小鸡轮廓：身体 + 冠 + 眼 + 喙 + 清晰 2 条腿 -->
+  <symbol id="chick" viewBox="0 0 120 150">
+    <path d="M32 78 C32 50 50 38 60 38 C70 38 88 50 88 78 C88 100 74 112 60 112 C46 112 32 100 32 78 Z"
+          fill="rgba(253,224,71,.10)" stroke="#FDE047" stroke-width="3"/>
+    <path d="M52 40 q4 -14 10 -6 q7 -10 11 4 q-6 -3 -11 3 q-5 -5 -10 -1z" fill="#EF4444"/>
+    <circle cx="50" cy="74" r="3.6" fill="#1F2937"/><circle cx="70" cy="74" r="3.6" fill="#1F2937"/>
+    <path d="M52 86 L68 86 L60 95 Z" fill="#FB923C"/>
+    <path d="M50 112 v22 M70 112 v22" stroke="#FDE047" stroke-width="4" stroke-linecap="round"/>
+    <path d="M42 134 h16 M62 134 h16" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+  </symbol>
+  <!-- 长耳兔轮廓：身体 + 长耳 + 眼 + 鼻 + 清晰 4 条腿 -->
+  <symbol id="rabbit" viewBox="0 0 120 150">
+    <path d="M44 44 C40 18 46 10 50 10 C55 10 58 24 58 40" fill="rgba(248,250,252,.10)" stroke="#F8FAFC" stroke-width="3"/>
+    <path d="M76 44 C80 18 74 10 70 10 C65 10 62 24 62 40" fill="rgba(248,250,252,.10)" stroke="#F8FAFC" stroke-width="3"/>
+    <path d="M44 40 C42 22 46 14 49 14 C52 14 54 26 54 40" fill="none" stroke="#FBCFE8" stroke-width="2"/>
+    <path d="M76 40 C78 22 74 14 71 14 C68 14 66 26 66 40" fill="none" stroke="#FBCFE8" stroke-width="2"/>
+    <path d="M32 86 C32 60 46 50 60 50 C74 50 88 60 88 86 C88 106 75 116 60 116 C45 116 32 106 32 86 Z"
+          fill="rgba(248,250,252,.10)" stroke="#F8FAFC" stroke-width="3"/>
+    <circle cx="51" cy="80" r="3.4" fill="#1F2937"/><circle cx="69" cy="80" r="3.4" fill="#1F2937"/>
+    <path d="M55 91 L65 91 L60 97 Z" fill="#F472B6"/>
+    <path d="M46 116 v20 M74 116 v20 M52 104 v14 M68 104 v14" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="title">
+  <h1>鸡兔同笼 · 假设法</h1>
+  <p>农场院子：10 个头，28 只脚 · 假设全是鸡，逐只补腿变兔</p>
+</div>
+
+<!-- 上半区：SVG 动态教具舞台 -->
+<div class="stage">
+  <div class="stage-head">
+    <span class="lbl">动物教具 · 假设全是鸡 → 逐只补 2 腿变兔</span>
+    <span class="cnt">头 <b id="hCnt">10</b>　脚 <b id="fCnt">28</b>　兔 <b id="rCnt">4</b>　鸡 <b id="cCnt">6</b></span>
+  </div>
+  <svg id="scene" viewBox="0 0 700 330" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="controls">
+    <div class="btn-row">
+      <button class="btn play" id="play" type="button">▶ 一键自动演示</button>
+    </div>
+    <div class="ctl">
+      <label>解题进度</label>
+      <input type="range" id="progress" min="0" max="100" step="1" value="0" />
+      <span class="v" id="progressV">0%</span>
+    </div>
+    <div class="ctl num">
+      <label>头数</label>
+      <input type="range" id="heads" min="4" max="20" step="1" value="10" />
+      <span class="v" id="headsV">10</span>
+    </div>
+    <div class="ctl num">
+      <label>脚数</label>
+      <input type="range" id="feet" min="20" max="40" step="2" value="28" />
+      <span class="v" id="feetV">28</span>
+    </div>
+    <div class="stage-note" id="stageNote">假设 10 只全是鸡：每只 2 条腿，先画出 10 只鸡。向右拖动进度，逐只补 2 条腿变身长耳兔。</div>
+  </div>
+</div>
+
+<!-- 下半区：3 步奥数解题板书 -->
+<div class="board">
+  <h2>解题板书 · 三步假设法</h2>
+  <div class="step active" data-step="1">
+    <div class="hd"><span class="no">第 1 步</span> 假设全是鸡 · 算已知脚</div>
+    <div class="eq"><span id="s1a">10</span> × <span>2</span> = <span class="hi" id="s1r">20</span> 条脚</div>
+    <div class="ex">假设 10 只全是鸡，每只 2 条腿，一共 20 条脚（青色＝已知脚）。</div>
+  </div>
+  <div class="step" data-step="2">
+    <div class="hd"><span class="no">第 2 步</span> 计算总脚数差 · 找多出的脚</div>
+    <div class="eq"><span id="s2a">28</span> − <span id="s2b">20</span> = <span class="hi" id="s2r">8</span> 条脚</div>
+    <div class="ex">实际 28 条减掉 20 条，多出 8 条脚（橙色＝多出脚），每只兔比鸡多 2 条。</div>
+  </div>
+  <div class="step" data-step="3">
+    <div class="hd"><span class="no">第 3 步</span> 补腿还原 · 兔与鸡各几只</div>
+    <div class="eq"><span id="s3a">8</span> ÷ <span>2</span> = <span class="hi" id="s3r">4</span> 兔　<span id="s3b">10</span> − <span id="s3c">4</span> = <span class="hi" id="s3d">6</span> 鸡</div>
+    <div class="ex">8 条多出的脚，每 2 条属于一只兔，所以兔 4 只、鸡 6 只（薄荷绿＝最终结果）。</div>
+  </div>
+</div>
+
+<div class="footer">如果想了解其他的母题模型或获取完整交互练习，欢迎随时联系交流。</div>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var scene=document.getElementById('scene');
+  var progress=document.getElementById('progress'), progressV=document.getElementById('progressV');
+  var heads=document.getElementById('heads'), feet=document.getElementById('feet');
+  var headsV=document.getElementById('headsV'), feetV=document.getElementById('feetV');
+  var play=document.getElementById('play');
+  var hCnt=document.getElementById('hCnt'), fCnt=document.getElementById('fCnt');
+  var rCnt=document.getElementById('rCnt'), cCnt=document.getElementById('cCnt');
+  var note=document.getElementById('stageNote');
+  var steps=document.querySelectorAll('.step');
+
+  var S={h:10,f:28,r:4,c:6,p:0,timer:null};
+
+  function compute(){
+    var h=S.h, f=S.f, min=2*h, max=4*h;
+    if(f<min)f=min; if(f>max)f=max; if(f%2!==0)f-=1;
+    S.f=f; feet.min=min; feet.max=max; feet.value=f;
+    S.r=(f-min)/2; S.c=h-S.r;
+  }
+  function $(id){return document.getElementById(id)}
+
+  function draw(){
+    scene.innerHTML='';
+    var h=S.h, r=S.r;
+    var done=Math.floor(S.p/100*r);
+    if(S.p>=100) done=r;
+    var cols=h<=5?h:(h<=10?5:6);
+    var cellW=Math.min(96,Math.floor(660/cols));
+    var rows=Math.ceil(h/cols);
+    var startX=(700-cols*cellW)/2;
+    var startY=rows<=2?18:12;
+    var cellH=rows<=2?150:120;
+    var partial=(S.p/100*r)-done;
+    for(var i=0;i<h;i++){
+      var isRabbit=i<done;
+      var isTransforming=(i===done && partial>0);
+      var x=startX+(i%cols)*cellW+(cellW-72)/2;
+      var y=startY+Math.floor(i/cols)*cellH;
+      var use=document.createElementNS(NS,'use');
+      use.setAttribute('href',isRabbit?'#rabbit':'#chick');
+      use.setAttribute('x',x); use.setAttribute('y',y);
+      use.setAttribute('width','72'); use.setAttribute('height',(rows<=2?132:104));
+      scene.appendChild(use);
+      if(isRabbit||isTransforming){
+        var lx=x+22, ly=y+(rows<=2?105:84);
+        var hl=document.createElementNS(NS,'path');
+        hl.setAttribute('d','M'+lx+' '+ly+' v16 M'+(lx+28)+' '+ly+' v16');
+        hl.setAttribute('stroke','#FB923C'); hl.setAttribute('stroke-width','4.5');
+        hl.setAttribute('stroke-linecap','round'); hl.setAttribute('fill','none');
+        if(isTransforming) hl.setAttribute('opacity',Math.min(1,partial+0.25));
+        scene.appendChild(hl);
+      }
+    }
+    var st = S.p<34?1:(S.p<80?2:3);
+    for(var k=0;k<steps.length;k++){
+      steps[k].classList.toggle('active',parseInt(steps[k].getAttribute('data-step'),10)===st);
+    }
+    var min=2*S.h, extra=S.f-min;
+    $('s1a').textContent=S.h; $('s1r').textContent=min;
+    $('s2a').textContent=S.f; $('s2b').textContent=min; $('s2r').textContent=extra;
+    $('s3a').textContent=extra; $('s3r').textContent=S.r;
+    $('s3b').textContent=S.h; $('s3c').textContent=S.r; $('s3d').textContent=S.c;
+    hCnt.textContent=S.h; fCnt.textContent=S.f; rCnt.textContent=S.r; cCnt.textContent=S.c;
+    progressV.textContent=S.p+'%'; headsV.textContent=S.h; feetV.textContent=S.f;
+    if(S.p<34) note.textContent='假设 '+S.h+' 只全是鸡：每只 2 条腿，先画出 '+S.h+' 只鸡（青色已知脚）。';
+    else if(S.p<80) note.textContent='逐只补 2 条腿：橙色是补上的多出脚，共 '+extra+' 条，每 2 条属于一只兔。';
+    else note.textContent='还原完成：兔 '+S.r+' 只、鸡 '+S.c+' 只（薄荷绿结论）。';
+  }
+
+  function render(){ compute(); draw(); }
+
+  progress.addEventListener('input',function(){ S.p=parseInt(progress.value,10); render(); });
+  heads.addEventListener('input',function(){ S.h=parseInt(heads.value,10); render(); });
+  feet.addEventListener('input',function(){ S.f=parseInt(feet.value,10); render(); });
+
+  play.addEventListener('click',function(){
+    if(S.timer){ clearInterval(S.timer); S.timer=null; play.textContent='▶ 一键自动演示'; play.classList.remove('running'); return; }
+    S.p=0; progress.value=0; render();
+    play.textContent='⏸ 暂停演示'; play.classList.add('running');
+    var t0=performance.now(), dur=2200;
+    S.timer=setInterval(function(){
+      var e=Math.min(1,(performance.now()-t0)/dur);
+      S.p=Math.round(e*100); progress.value=S.p; render();
+      if(e>=1){ clearInterval(S.timer); S.timer=null; play.textContent='▶ 一键自动演示'; play.classList.remove('running'); }
+    },16);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
